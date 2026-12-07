@@ -3,4 +3,5 @@ export type Song = {
     songTitle: string;
     artistName: string;
     songKey?: string;
+    setlist_id: number;
 }

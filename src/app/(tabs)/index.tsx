@@ -1,6 +1,6 @@
-import { Text, View, StyleSheet, FlatList, TextInput, Button } from "react-native";
+import { Text, View, StyleSheet, FlatList, TextInput, Button, Pressable } from "react-native";
 import { useState, useCallback } from "react";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { Setlist } from "@/types/setlist";
 import { Song } from "@/types/song";
 
@@ -17,6 +17,8 @@ type SetlistRow = {
 const [setlists, setSetlists] = useState<SetlistRow[]>([]);
 const [setlistTitle, setSetlistTitle] = useState<string>("");
 const [errorMessage, setErrorMessage] = useState<string>();
+
+const router = useRouter();
 
 async function loadSetlists() {
   const { data, error } = await supabase
@@ -77,7 +79,13 @@ async function loadSetlists() {
       <TextInput onChangeText={setSetlistTitle} value={setlistTitle} placeholder="Setlist Title"></TextInput>
       <Text>{errorMessage}</Text>
       <Button title="Create New Setlist" onPress={handleCreateSetlist}></Button>
-      <FlatList data={setlists} renderItem={({item}) => <Text>{item.title}</Text>}></FlatList>
+      <FlatList data={setlists} renderItem={({item}) => <Pressable onPress={() => router.push({
+        pathname: "/setlist/[id]",
+        params: {
+          id: item.id,
+        }
+      })
+      }><Text>{item.title}</Text></Pressable>}></FlatList>
 
     </View>
   );
