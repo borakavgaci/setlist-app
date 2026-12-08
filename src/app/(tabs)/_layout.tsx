@@ -1,15 +1,11 @@
 import { Tabs } from "expo-router";
 
 export default function TabLayout() {
-    return (
+  return (
     <Tabs>
-        <Tabs.Screen name="index">
-            
-        </Tabs.Screen>
+      <Tabs.Screen name="index"></Tabs.Screen>
 
-        <Tabs.Screen name="profile">
-
-        </Tabs.Screen>
-    </Tabs>  
-    );
+      <Tabs.Screen name="profile"></Tabs.Screen>
+    </Tabs>
+  );
 }

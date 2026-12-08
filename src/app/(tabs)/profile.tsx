@@ -6,101 +6,98 @@ import { supabase } from "@/lib/supabase";
 import { User } from "@supabase/supabase-js";
 import { Setlist } from "@/types/setlist";
 
-
 export default function ProfileScreen() {
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string>();
+  const [user, setUser] = useState<User | null>(null);
+  const [setlists, setSetlists] = useState<Pick<Setlist, "id" | "title">[]>([]);
 
-    const [email, setEmail] = useState<string>("");
-    const [password, setPassword] = useState<string>("");
-    const [errorMessage, setErrorMessage] = useState<string>();
-    const [user, setUser] = useState<User | null>(null);
-    const [setlists, setSetlists] = useState<Pick<Setlist, "id" | "title">[]>([]);
+  const router = useRouter();
 
-    const router = useRouter();
-
-    
-    async function handleSignIn() {
-        if(email.trim().length === 0 || password.length === 0) {
-            return;
-        }
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email: email,
-            password: password,
-})
-        if(error) {
-            setErrorMessage(error.message);
-            return;
-        }
-        else{
-            router.navigate("/")
-        }
+  async function handleSignIn() {
+    if (email.trim().length === 0 || password.length === 0) {
+      return;
     }
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email,
+      password: password,
+    });
+    if (error) {
+      setErrorMessage(error.message);
+      return;
+    } else {
+      router.navigate("/");
+    }
+  }
 
-    useFocusEffect(
-        useCallback(() => {
-            let active = true;
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
 
-            async function loadUser() {
-            const { data, error } = await supabase.auth.getUser();
+      async function loadUser() {
+        const { data, error } = await supabase.auth.getUser();
 
-            if (!active) return;
+        if (!active) return;
 
-            setUser(data.user);
+        setUser(data.user);
 
-            if (error) {
-                setErrorMessage(error.message);
-                return;
-            }
+        if (error) {
+          setErrorMessage(error.message);
+          return;
+        }
 
-            setErrorMessage(undefined);
-            if (!data.user) return;
+        setErrorMessage(undefined);
+        if (!data.user) return;
 
-            const { data: userSetlists, error: setlistsError } = await supabase
-                .from("setLists")
-                .select("id, title")
-                .eq("owner_id", data.user.id);
+        const { data: userSetlists, error: setlistsError } = await supabase
+          .from("setLists")
+          .select("id, title")
+          .eq("owner_id", data.user.id);
 
-            if (!active) return;
+        if (!active) return;
 
+        if (setlistsError) {
+          setErrorMessage(setlistsError.message);
+          return;
+        }
 
-            if (setlistsError) {
-                setErrorMessage(setlistsError.message);
-                return;
-            }
+        setSetlists(userSetlists);
+      }
 
-            setSetlists(userSetlists)
+      void loadUser();
 
-            }
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
-            void loadUser();
-
-            return () => {
-                active = false;
-            };
-            
-        }, [])
+  if (!user) {
+    return (
+      <View>
+        <Text>Profile</Text>
+        <TextInput placeholder="Email" onChangeText={setEmail}></TextInput>
+        <TextInput
+          placeholder="Password"
+          onChangeText={setPassword}
+          secureTextEntry={true}
+        ></TextInput>
+        <Button title="Giriş Yap" onPress={handleSignIn} />
+        <Text>{errorMessage}</Text>
+      </View>
     );
+  } else {
+    return (
+      <View>
+        <Text>Profile</Text>
 
-    if (!user) {
-        return ( 
-            <View>
-                    <Text>Profile</Text>
-                    <TextInput placeholder="Email" onChangeText={setEmail}></TextInput>
-                    <TextInput placeholder="Password" onChangeText={setPassword} secureTextEntry={true}></TextInput>
-                    <Button title="Giriş Yap" onPress={handleSignIn}/>
-                    <Text>{errorMessage}</Text>
-                </View>
-        )
-    }
-
-    else {
-        return (
-            <View>
-                    <Text>Profile</Text>
-
-                    <Text>{user ? `Giriş yapan kullanıcı: ${user.email}` : "Kullanıcı bilgisi yok"}</Text>
-
-                </View>
-        )
-    }
-    
+        <Text>
+          {user
+            ? `Giriş yapan kullanıcı: ${user.email}`
+            : "Kullanıcı bilgisi yok"}
+        </Text>
+      </View>
+    );
+  }
 }
