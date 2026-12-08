@@ -12,6 +12,8 @@ export default function ProfileScreen() {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [user, setUser] = useState<User | null>(null);
   const [setlists, setSetlists] = useState<Pick<Setlist, "id" | "title">[]>([]);
+  const [isSignUpMode, setIsSignUpMode] = useState<boolean>(false);
+  const [infoMessage, setInfoMessage] = useState<string>();
 
   const router = useRouter();
 
@@ -32,14 +34,37 @@ export default function ProfileScreen() {
   }
 
   async function handleSignOut() {
-    const {error} = await supabase.auth.signOut({scope: "local"});
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     setUser(null);
     setSetlists([]);
     setEmail("");
     setPassword("");
 
-    if(error) {
-        setErrorMessage(error.message);
+    if (error) {
+      setErrorMessage(error.message);
+    }
+  }
+
+  async function handleSignUp() {
+    setErrorMessage("");
+    setInfoMessage("");
+
+    if (email.trim().length === 0 || password.length === 0) {
+      return;
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password: password,
+    });
+    if (error) {
+      setErrorMessage(error.message);
+      return;
+    } else if(data.session) {
+        setUser(data.session.user);
+      router.navigate("/");
+    }
+    else {
+        setInfoMessage("Check Your Email to Complete Sign Up");
     }
   }
 
@@ -86,19 +111,51 @@ export default function ProfileScreen() {
   );
 
   if (!user) {
-    return (
-      <View>
-        <Text>Profile</Text>
-        <TextInput placeholder="Email" onChangeText={setEmail}></TextInput>
-        <TextInput
-          placeholder="Password"
-          onChangeText={setPassword}
-          secureTextEntry={true}
-        ></TextInput>
-        <Button title="Giriş Yap" onPress={handleSignIn} />
-        <Text>{errorMessage}</Text>
-      </View>
-    );
+    if (isSignUpMode === true) {
+      return (
+        <View>
+          <Text>Profile</Text>
+          <TextInput
+            placeholder="Email"
+            onChangeText={setEmail}
+            value={email}
+          ></TextInput>
+          <TextInput
+            placeholder="Password"
+            onChangeText={setPassword}
+            value={password}
+            secureTextEntry={true}
+          ></TextInput>
+          <Button title="Sign up" onPress={handleSignUp} />
+          <Text>{infoMessage}</Text>
+          <Text>{errorMessage}</Text>
+          <Button title="Already Have Account?" onPress={() => setIsSignUpMode(false)}/>
+        </View>
+      );
+    } else {
+      return (
+        <View>
+          <Text>Profile</Text>
+          <TextInput
+            placeholder="Email"
+            onChangeText={setEmail}
+            value={email}
+          ></TextInput>
+          <TextInput
+            placeholder="Password"
+            onChangeText={setPassword}
+            value={password}
+            secureTextEntry={true}
+          ></TextInput>
+          <Button title="Login" onPress={handleSignIn} />
+          <Text>{errorMessage}</Text>
+          <Button
+            title="Create An Account"
+            onPress={() => setIsSignUpMode(true)}
+          />
+        </View>
+      );
+    }
   } else {
     return (
       <View>
@@ -109,7 +166,7 @@ export default function ProfileScreen() {
             ? `Giriş yapan kullanıcı: ${user.email}`
             : "Kullanıcı bilgisi yok"}
         </Text>
-        <Button title="Sign Out" onPress={handleSignOut}/>
+        <Button title="Sign Out" onPress={handleSignOut} />
       </View>
     );
   }
