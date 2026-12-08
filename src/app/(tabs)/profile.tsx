@@ -31,6 +31,18 @@ export default function ProfileScreen() {
     }
   }
 
+  async function handleSignOut() {
+    const {error} = await supabase.auth.signOut({scope: "local"});
+    setUser(null);
+    setSetlists([]);
+    setEmail("");
+    setPassword("");
+
+    if(error) {
+        setErrorMessage(error.message);
+    }
+  }
+
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -97,6 +109,7 @@ export default function ProfileScreen() {
             ? `Giriş yapan kullanıcı: ${user.email}`
             : "Kullanıcı bilgisi yok"}
         </Text>
+        <Button title="Sign Out" onPress={handleSignOut}/>
       </View>
     );
   }
