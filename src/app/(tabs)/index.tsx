@@ -26,6 +26,13 @@ export default function Index() {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isSetlistModalVisible, setIsSetlistModalVisible] =
     useState<boolean>(false);
+  const [activeSetlistId, setActiveSetlistId] = useState<number | null>(null);
+  const [deletingSetlistId, setDeletingSetlistId] = useState<number | null>(
+    null,
+  );
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState<
+    string | undefined
+  >(undefined);
 
   const router = useRouter();
 
@@ -80,28 +87,93 @@ export default function Index() {
     }
   }
 
+  async function handleDeleteSetlist(setlistId: number) {
+    if (deletingSetlistId != null) {
+      return;
+    }
+    setDeleteErrorMessage("");
+    setDeletingSetlistId(setlistId);
+
+    try {
+      const { data: deletedSetlist, error: deleteError } = await supabase
+        .from("setLists")
+        .delete()
+        .eq("id", setlistId)
+        .select("id")
+        .single();
+
+      if (deleteError) {
+        setDeleteErrorMessage(deleteError.message);
+        return;
+      }
+      setSetlists((previousSetlists) => {
+        const remainingSongs = previousSetlists.filter((setlist) => {
+          return setlist.id !== deletedSetlist.id;
+        });
+
+        return remainingSongs;
+      });
+
+      setActiveSetlistId(null);
+    } finally {
+      setDeletingSetlistId(null);
+    }
+  }
+
   function openSetlistModal() {
     setErrorMessage(undefined);
     setIsSetlistModalVisible(true);
   }
   return (
     <View style={styles.screen}>
-      <Button title="Create New Setlist" onPress={() => openSetlistModal()}></Button>
+      <Button
+        title="Create New Setlist"
+        onPress={() => openSetlistModal()}
+      ></Button>
+      <Text>{deleteErrorMessage}</Text>
+
       <FlatList
         data={setlists}
         renderItem={({ item }) => (
-          <Pressable
-            onPress={() =>
-              router.push({
-                pathname: "/setlist/[id]",
-                params: {
-                  id: item.id,
-                },
-              })
-            }
-          >
-            <Text>{item.title}</Text>
-          </Pressable>
+          <View>
+            <View>
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: "/setlist/[id]",
+                    params: {
+                      id: item.id,
+                    },
+                  })
+                }
+              >
+                <Text>{item.title}</Text>
+              </Pressable>
+            </View>
+            <View>
+                  {activeSetlistId === item.id ? (
+                <>
+                  <Pressable
+                    onLongPress={() => handleDeleteSetlist(item.id)}
+                    delayLongPress={1000}
+                    disabled={deletingSetlistId !== null}
+                  >
+                    <Text>Sil</Text>
+                  </Pressable>
+
+                  <Pressable onPress={() => setActiveSetlistId(null)}  
+                    disabled={deletingSetlistId !== null}
+                    >
+                    <Text>Vazgeç</Text>
+                  </Pressable>
+                </>
+              ) : (
+                <Pressable onPress={() => setActiveSetlistId(item.id)}>
+                  <Text>⋯</Text>
+                </Pressable> 
+              )}
+            </View>
+          </View>
         )}
       ></FlatList>
       <Modal
@@ -112,7 +184,6 @@ export default function Index() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-    
             <Text>Add New Setlist</Text>
             <TextInput
               placeholder="Setlist Name"
