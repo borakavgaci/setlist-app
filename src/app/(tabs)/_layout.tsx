@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router";
 import { colors, navigationStyles, styles } from "@/styles/theme";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 export default function TabLayout() {
   return (
@@ -14,9 +15,27 @@ export default function TabLayout() {
         tabBarLabelStyle: styles.tabLabel,
       }}
     >
-      <Tabs.Screen name="index"></Tabs.Screen>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Main Page",
+          tabBarShowLabel: false,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" color={color} size={size} />
+          ),
+        }}
+      />
 
-      <Tabs.Screen name="profile"></Tabs.Screen>
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Profile",
+          tabBarShowLabel: false,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person" color={color} size={size} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
