@@ -5,6 +5,7 @@ import { useRouter, useFocusEffect } from "expo-router";
 import { supabase } from "@/lib/supabase";
 import { User } from "@supabase/supabase-js";
 import { Setlist } from "@/types/setlist";
+import { colors, styles } from "@/styles/theme";
 
 export default function ProfileScreen() {
   const [email, setEmail] = useState<string>("");
@@ -113,60 +114,97 @@ export default function ProfileScreen() {
   if (!user) {
     if (isSignUpMode === true) {
       return (
-        <View>
-          <Text>Profile</Text>
-          <TextInput
-            placeholder="Email"
-            onChangeText={setEmail}
-            value={email}
-          ></TextInput>
-          <TextInput
-            placeholder="Password"
-            onChangeText={setPassword}
-            value={password}
-            secureTextEntry={true}
-          ></TextInput>
-          <Button title="Sign up" onPress={handleSignUp} />
-          <Text>{infoMessage}</Text>
-          <Text>{errorMessage}</Text>
-          <Button title="Already Have Account?" onPress={() => setIsSignUpMode(false)}/>
+        <View style={styles.authScreen}>
+          <View style={styles.authCard}>
+            <Text style={styles.profileTitle}>Profile</Text>
+            <TextInput
+              style={styles.input}
+              placeholderTextColor={colors.placeholder}
+              selectionColor={colors.green}
+              placeholder="Email"
+              onChangeText={setEmail}
+              value={email}
+            ></TextInput>
+            <TextInput
+              style={styles.input}
+              placeholderTextColor={colors.placeholder}
+              selectionColor={colors.green}
+              placeholder="Password"
+              onChangeText={setPassword}
+              value={password}
+              secureTextEntry={true}
+            ></TextInput>
+            <View style={styles.primaryButton}>
+              <Button
+                title="Sign up"
+                color={colors.green}
+                onPress={handleSignUp}
+              />
+            </View>
+            <Text style={styles.infoText}>{infoMessage}</Text>
+            <Text style={styles.errorText}>{errorMessage}</Text>
+            <View style={styles.secondaryButton}>
+              <Button
+                title="Already Have Account?"
+                color={colors.green}
+                onPress={() => setIsSignUpMode(false)}
+              />
+            </View>
+          </View>
         </View>
       );
     } else {
       return (
-        <View>
-          <Text>Profile</Text>
-          <TextInput
-            placeholder="Email"
-            onChangeText={setEmail}
-            value={email}
-          ></TextInput>
-          <TextInput
-            placeholder="Password"
-            onChangeText={setPassword}
-            value={password}
-            secureTextEntry={true}
-          ></TextInput>
-          <Button title="Login" onPress={handleSignIn} />
-          <Text>{errorMessage}</Text>
-          <Button
-            title="Create An Account"
-            onPress={() => setIsSignUpMode(true)}
-          />
+        <View style={styles.authScreen}>
+          <View style={styles.authCard}>
+            <Text style={styles.profileTitle}>Profile</Text>
+            <TextInput
+              style={styles.input}
+              placeholderTextColor={colors.placeholder}
+              selectionColor={colors.green}
+              placeholder="Email"
+              onChangeText={setEmail}
+              value={email}
+            ></TextInput>
+            <TextInput
+              style={styles.input}
+              placeholderTextColor={colors.placeholder}
+              selectionColor={colors.green}
+              placeholder="Password"
+              onChangeText={setPassword}
+              value={password}
+              secureTextEntry={true}
+            ></TextInput>
+            <View style={styles.primaryButton}>
+              <Button title="Login" color={colors.green} onPress={handleSignIn} />
+            </View>
+            <Text style={styles.errorText}>{errorMessage}</Text>
+            <View style={styles.secondaryButton}>
+              <Button
+                title="Create An Account"
+                color={colors.green}
+                onPress={() => setIsSignUpMode(true)}
+              />
+            </View>
+          </View>
         </View>
       );
     }
   } else {
     return (
-      <View>
-        <Text>Profile</Text>
+      <View style={styles.authScreen}>
+        <View style={styles.authCard}>
+          <Text style={styles.profileTitle}>Profile</Text>
 
-        <Text>
-          {user
-            ? `Giriş yapan kullanıcı: ${user.email}`
-            : "Kullanıcı bilgisi yok"}
-        </Text>
-        <Button title="Sign Out" onPress={handleSignOut} />
+          <Text style={styles.accountText}>
+            {user
+              ? `Giriş yapan kullanıcı: ${user.email}`
+              : "Kullanıcı bilgisi yok"}
+          </Text>
+          <View style={styles.secondaryButton}>
+            <Button title="Sign Out" color={colors.green} onPress={handleSignOut} />
+          </View>
+        </View>
       </View>
     );
   }

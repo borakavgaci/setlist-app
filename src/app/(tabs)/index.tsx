@@ -1,7 +1,6 @@
 import {
   Text,
   View,
-  StyleSheet,
   FlatList,
   TextInput,
   Button,
@@ -14,6 +13,7 @@ import { Song } from "@/types/song";
 import { Modal } from "react-native";
 
 import { supabase } from "@/lib/supabase";
+import { colors, styles } from "@/styles/theme";
 
 export default function Index() {
   type SetlistRow = {
@@ -126,18 +126,28 @@ export default function Index() {
   }
   return (
     <View style={styles.screen}>
-      <Button
-        title="Create New Setlist"
-        onPress={() => openSetlistModal()}
-      ></Button>
-      <Text>{deleteErrorMessage}</Text>
+      <View style={styles.toolbar}>
+        <View style={styles.primaryButton}>
+          <Button
+            title="Create New Setlist"
+            color={colors.green}
+            onPress={() => openSetlistModal()}
+          ></Button>
+        </View>
+      </View>
+      <Text style={[styles.errorText, styles.screenError]}>
+        {deleteErrorMessage}
+      </Text>
 
       <FlatList
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
         data={setlists}
         renderItem={({ item }) => (
-          <View>
-            <View>
+          <View style={styles.row}>
+            <View style={styles.rowContent}>
               <Pressable
+                style={styles.rowLink}
                 onPress={() =>
                   router.push({
                     pathname: "/setlist/[id]",
@@ -147,30 +157,36 @@ export default function Index() {
                   })
                 }
               >
-                <Text>{item.title}</Text>
+                <Text style={styles.rowTitle}>{item.title}</Text>
               </Pressable>
             </View>
-            <View>
-                  {activeSetlistId === item.id ? (
+            <View style={styles.rowActions}>
+              {activeSetlistId === item.id ? (
                 <>
                   <Pressable
+                    style={styles.deleteButton}
                     onLongPress={() => handleDeleteSetlist(item.id)}
                     delayLongPress={1000}
                     disabled={deletingSetlistId !== null}
                   >
-                    <Text>Sil</Text>
+                    <Text style={styles.deleteText}>Sil</Text>
                   </Pressable>
 
-                  <Pressable onPress={() => setActiveSetlistId(null)}  
+                  <Pressable
+                    style={styles.cancelButton}
+                    onPress={() => setActiveSetlistId(null)}
                     disabled={deletingSetlistId !== null}
-                    >
-                    <Text>Vazgeç</Text>
+                  >
+                    <Text style={styles.cancelText}>Vazgeç</Text>
                   </Pressable>
                 </>
               ) : (
-                <Pressable onPress={() => setActiveSetlistId(item.id)}>
-                  <Text>⋯</Text>
-                </Pressable> 
+                <Pressable
+                  style={styles.menuButton}
+                  onPress={() => setActiveSetlistId(item.id)}
+                >
+                  <Text style={styles.menuText}>⋯</Text>
+                </Pressable>
               )}
             </View>
           </View>
@@ -184,43 +200,36 @@ export default function Index() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text>Add New Setlist</Text>
+            <Text style={styles.modalTitle}>Add New Setlist</Text>
             <TextInput
+              style={styles.input}
+              placeholderTextColor={colors.placeholder}
+              selectionColor={colors.green}
               placeholder="Setlist Name"
               value={setlistTitle}
               onChangeText={(setlistName) => setSetlistTitle(setlistName)}
             ></TextInput>
 
-            <Button
-              title="Close"
-              onPress={() => setIsSetlistModalVisible(false)}
-            />
-            <Button title="Add New Setlist" onPress={handleCreateSetlist} />
-            <Text>{errorMessage}</Text>
+            <View style={styles.modalActions}>
+              <View style={styles.secondaryButton}>
+                <Button
+                  title="Close"
+                  color={colors.muted}
+                  onPress={() => setIsSetlistModalVisible(false)}
+                />
+              </View>
+              <View style={styles.primaryButton}>
+                <Button
+                  title="Add New Setlist"
+                  color={colors.green}
+                  onPress={handleCreateSetlist}
+                />
+              </View>
+            </View>
+            <Text style={styles.errorText}>{errorMessage}</Text>
           </View>
         </View>
       </Modal>
     </View>
   );
 }
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    padding: 16,
-    backgroundColor: "white",
-  },
-
-  modalOverlay: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.4)",
-  },
-
-  modalCard: {
-    width: "85%",
-    backgroundColor: "white",
-    padding: 24,
-    borderRadius: 12,
-  },
-});

@@ -1,8 +1,14 @@
 import { Stack } from "expo-router";
+import { navigationStyles, styles } from "@/styles/theme";
 
 export default function RootLayout() {
   return (
-    <Stack>
+    <Stack
+      screenOptions={{
+        ...navigationStyles,
+        contentStyle: styles.navigationContent,
+      }}
+    >
       <Stack.Screen
         name="(tabs)"
         options={{ headerShown: false }}

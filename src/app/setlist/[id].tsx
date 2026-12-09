@@ -2,7 +2,6 @@ import {
   FlatList,
   Text,
   View,
-  StyleSheet,
   TextInput,
   Pressable,
 } from "react-native";
@@ -12,6 +11,7 @@ import { Song } from "@/types/song";
 import { supabase } from "@/lib/supabase";
 import { Modal } from "react-native";
 import { Button } from "react-native";
+import { colors, styles } from "@/styles/theme";
 
 export default function setlist() {
   const local = useLocalSearchParams();
@@ -123,36 +123,55 @@ export default function setlist() {
   }
   return (
     <View style={styles.screen}>
-      <Text>{local.id}</Text>
-      <Button onPress={() => openSongModal()} title="Add Song" />
-      <Text>{deleteErrorMessage}</Text>
+      <Text style={styles.detailId}>{local.id}</Text>
+      <View style={styles.toolbar}>
+        <View style={styles.primaryButton}>
+          <Button
+            onPress={() => openSongModal()}
+            title="Add Song"
+            color={colors.green}
+          />
+        </View>
+      </View>
+      <Text style={[styles.errorText, styles.screenError]}>
+        {deleteErrorMessage}
+      </Text>
       <FlatList
+        style={styles.list}
+        contentContainerStyle={styles.listContent}
         data={songs}
         renderItem={({ item }) => (
-          <View>
-            <View>
-              <Text>
+          <View style={styles.row}>
+            <View style={styles.rowContent}>
+              <Text style={styles.songTitle}>
                 {item.artistName} {"-"} {item.songTitle}
               </Text>
             </View>
-            <View>
+            <View style={styles.rowActions}>
               {activeSongId === item.id ? (
                 <>
                   <Pressable
+                    style={styles.deleteButton}
                     onLongPress={() => handleDeleteSong(item.id)}
                     delayLongPress={1000}
                     disabled={deletingSongId !== null}
                   >
-                    <Text>Sil</Text>
+                    <Text style={styles.deleteText}>Sil</Text>
                   </Pressable>
 
-                  <Pressable onPress={() => setActiveSongId(null)}>
-                    <Text>Vazgeç</Text>
+                  <Pressable
+                    style={styles.cancelButton}
+                    onPress={() => setActiveSongId(null)}
+                  >
+                    <Text style={styles.cancelText}>Vazgeç</Text>
                   </Pressable>
                 </>
               ) : (
-                <Pressable onPress={() => setActiveSongId(item.id)}>
-                  <Text>⋯</Text>
+                <Pressable
+                  style={styles.menuButton}
+                  onPress={() => setActiveSongId(item.id)}
+                >
+                  <Text style={styles.menuText}>⋯</Text>
                 </Pressable>
               )}
             </View>
@@ -167,45 +186,43 @@ export default function setlist() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text>Add New Song</Text>
+            <Text style={styles.modalTitle}>Add New Song</Text>
             <TextInput
+              style={styles.input}
+              placeholderTextColor={colors.placeholder}
+              selectionColor={colors.green}
               placeholder="Song Name"
               value={newSongTitle}
               onChangeText={(songName) => setNewSongTitle(songName)}
             ></TextInput>
             <TextInput
+              style={styles.input}
+              placeholderTextColor={colors.placeholder}
+              selectionColor={colors.green}
               placeholder="Artist Name"
               value={newArtistName}
               onChangeText={(artistName) => setNewArtistName(artistName)}
             ></TextInput>
-            <Button title="Close" onPress={() => setIsModalVisible(false)} />
-            <Button title="Add Song" onPress={handleAddSong} />
-            <Text>{errorMessage}</Text>
+            <View style={styles.modalActions}>
+              <View style={styles.secondaryButton}>
+                <Button
+                  title="Close"
+                  color={colors.muted}
+                  onPress={() => setIsModalVisible(false)}
+                />
+              </View>
+              <View style={styles.primaryButton}>
+                <Button
+                  title="Add Song"
+                  color={colors.green}
+                  onPress={handleAddSong}
+                />
+              </View>
+            </View>
+            <Text style={styles.errorText}>{errorMessage}</Text>
           </View>
         </View>
       </Modal>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    padding: 16,
-    backgroundColor: "white",
-  },
-
-  modalOverlay: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.4)",
-  },
-
-  modalCard: {
-    width: "85%",
-    backgroundColor: "white",
-    padding: 24,
-    borderRadius: 12,
-  },
-});
