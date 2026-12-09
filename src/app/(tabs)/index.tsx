@@ -11,6 +11,7 @@ import { useState, useCallback } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Setlist } from "@/types/setlist";
 import { Song } from "@/types/song";
+import { Modal } from "react-native";
 
 import { supabase } from "@/lib/supabase";
 
@@ -23,6 +24,8 @@ export default function Index() {
   const [setlists, setSetlists] = useState<SetlistRow[]>([]);
   const [setlistTitle, setSetlistTitle] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>();
+  const [isSetlistModalVisible, setIsSetlistModalVisible] =
+    useState<boolean>(false);
 
   const router = useRouter();
 
@@ -73,17 +76,17 @@ export default function Index() {
       setErrorMessage("");
       setSetlistTitle("");
       loadSetlists();
+      setIsSetlistModalVisible(false);
     }
   }
+
+  function openSetlistModal() {
+    setErrorMessage(undefined);
+    setIsSetlistModalVisible(true);
+  }
   return (
-    <View>
-      <TextInput
-        onChangeText={setSetlistTitle}
-        value={setlistTitle}
-        placeholder="Setlist Title"
-      ></TextInput>
-      <Text>{errorMessage}</Text>
-      <Button title="Create New Setlist" onPress={handleCreateSetlist}></Button>
+    <View style={styles.screen}>
+      <Button title="Create New Setlist" onPress={() => openSetlistModal()}></Button>
       <FlatList
         data={setlists}
         renderItem={({ item }) => (
@@ -101,6 +104,52 @@ export default function Index() {
           </Pressable>
         )}
       ></FlatList>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        onRequestClose={() => setIsSetlistModalVisible(false)}
+        visible={isSetlistModalVisible}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+    
+            <Text>Add New Setlist</Text>
+            <TextInput
+              placeholder="Setlist Name"
+              value={setlistTitle}
+              onChangeText={(setlistName) => setSetlistTitle(setlistName)}
+            ></TextInput>
+
+            <Button
+              title="Close"
+              onPress={() => setIsSetlistModalVisible(false)}
+            />
+            <Button title="Add New Setlist" onPress={handleCreateSetlist} />
+            <Text>{errorMessage}</Text>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    padding: 16,
+    backgroundColor: "white",
+  },
+
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.4)",
+  },
+
+  modalCard: {
+    width: "85%",
+    backgroundColor: "white",
+    padding: 24,
+    borderRadius: 12,
+  },
+});

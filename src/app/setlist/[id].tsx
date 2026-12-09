@@ -71,10 +71,14 @@ export default function setlist() {
       setIsModalVisible(false);
   }
 
+  function openSongModal() {
+    setErrorMessage(undefined);
+    setIsModalVisible(true);
+  }
   return (
     <View style={styles.screen}>
       <Text>{local.id}</Text>
-      <Button onPress={() => setIsModalVisible(true)} title="Add Song" />
+      <Button onPress={() => openSongModal()} title="Add Song" />
       <FlatList
         data={songs}
         renderItem={({ item }) => (
