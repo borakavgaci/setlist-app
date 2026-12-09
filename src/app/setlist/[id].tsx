@@ -1,4 +1,11 @@
-import { FlatList, Text, View, StyleSheet, TextInput } from "react-native";
+import {
+  FlatList,
+  Text,
+  View,
+  StyleSheet,
+  TextInput,
+  Pressable,
+} from "react-native";
 import { useLocalSearchParams, useFocusEffect } from "expo-router";
 import { useState, useCallback } from "react";
 import { Song } from "@/types/song";
@@ -14,6 +21,11 @@ export default function setlist() {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const [newSongTitle, setNewSongTitle] = useState<string>("");
   const [newArtistName, setNewArtistName] = useState<string>("");
+  const [activeSongId, setActiveSongId] = useState<number | null>(null);
+  const [deletingSongId, setDeletingSongId] = useState<number | null>(null);
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState<
+    string | undefined
+  >(undefined);
 
   useFocusEffect(
     useCallback(() => {
@@ -53,7 +65,7 @@ export default function setlist() {
       return;
     }
 
-    const {data: insertedSongs, error: insertedSongsError } = await supabase
+    const { data: insertedSongs, error: insertedSongsError } = await supabase
       .from("songs")
       .insert({
         songTitle: cleanNewSongTitle,
@@ -63,12 +75,46 @@ export default function setlist() {
       .select("id, songTitle, artistName, setlist_id")
       .single();
 
-      if(insertedSongsError) {
-        setErrorMessage(insertedSongsError.message);
+    if (insertedSongsError) {
+      setErrorMessage(insertedSongsError.message);
+      return;
+    }
+    setSongs((previousSongs) => [...previousSongs, insertedSongs]);
+    setIsModalVisible(false);
+  }
+
+  async function handleDeleteSong(songId: number) {
+    if (deletingSongId != null) {
+      return;
+    }
+    setDeleteErrorMessage("");
+    setDeletingSongId(songId);
+
+    try {
+      const { data: deletedSong, error: deleteError } = await supabase
+        .from("songs")
+        .delete()
+        .eq("id", songId)
+        .eq("setlist_id", local.id)
+        .select("id")
+        .single();
+
+      if (deleteError) {
+        setDeleteErrorMessage(deleteError.message);
         return;
       }
-      setSongs((previousSongs) => [...previousSongs, insertedSongs]);
-      setIsModalVisible(false);
+      setSongs((previousSongs) => {
+        const remainingSongs = previousSongs.filter((song) => {
+          return song.id !== deletedSong.id;
+        });
+
+        return remainingSongs;
+      });
+
+      setActiveSongId(null);
+    } finally {
+      setDeletingSongId(null);
+    }
   }
 
   function openSongModal() {
@@ -79,12 +125,38 @@ export default function setlist() {
     <View style={styles.screen}>
       <Text>{local.id}</Text>
       <Button onPress={() => openSongModal()} title="Add Song" />
+      <Text>{deleteErrorMessage}</Text>
       <FlatList
         data={songs}
         renderItem={({ item }) => (
-          <Text>
-            {item.artistName} {"-"} {item.songTitle}
-          </Text>
+          <View>
+            <View>
+              <Text>
+                {item.artistName} {"-"} {item.songTitle}
+              </Text>
+            </View>
+            <View>
+              {activeSongId === item.id ? (
+                <>
+                  <Pressable
+                    onLongPress={() => handleDeleteSong(item.id)}
+                    delayLongPress={1000}
+                    disabled={deletingSongId !== null}
+                  >
+                    <Text>Sil</Text>
+                  </Pressable>
+
+                  <Pressable onPress={() => setActiveSongId(null)}>
+                    <Text>Vazgeç</Text>
+                  </Pressable>
+                </>
+              ) : (
+                <Pressable onPress={() => setActiveSongId(item.id)}>
+                  <Text>⋯</Text>
+                </Pressable>
+              )}
+            </View>
+          </View>
         )}
       ></FlatList>
       <Modal
@@ -107,7 +179,7 @@ export default function setlist() {
               onChangeText={(artistName) => setNewArtistName(artistName)}
             ></TextInput>
             <Button title="Close" onPress={() => setIsModalVisible(false)} />
-            <Button title="Add Song" onPress={handleAddSong}/>
+            <Button title="Add Song" onPress={handleAddSong} />
             <Text>{errorMessage}</Text>
           </View>
         </View>
