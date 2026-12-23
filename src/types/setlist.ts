@@ -5,3 +5,9 @@ export type Setlist = {
   title: string;
   songs: Song[];
 };
+
+export type SetlistDetails = {
+  id: number;
+  title: string;
+  owner_id: string;
+}

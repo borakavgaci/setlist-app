@@ -1,10 +1,4 @@
-import {
-  FlatList,
-  Text,
-  View,
-  TextInput,
-  Pressable,
-} from "react-native";
+import { FlatList, Text, View, TextInput, Pressable } from "react-native";
 import { useLocalSearchParams, useFocusEffect } from "expo-router";
 import { useState, useCallback } from "react";
 import { Song } from "@/types/song";
@@ -12,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { Modal } from "react-native";
 import { Button } from "react-native";
 import { colors, styles } from "@/styles/theme";
+import { SetlistDetails } from "@/types/setlist";
 
 export default function setlist() {
   const local = useLocalSearchParams();
@@ -26,6 +21,19 @@ export default function setlist() {
   const [deleteErrorMessage, setDeleteErrorMessage] = useState<
     string | undefined
   >(undefined);
+  const [setlistDetails, setSetlistDetails] = useState<SetlistDetails | null>(
+    null,
+  );
+  const [setlistDetailsError, setSetlistDetailsError] = useState<
+    string | undefined
+  >(undefined);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [isInviteModalVisible, setIsInviteModalVisible] = useState(false);
+
+  const isOwner =
+    setlistDetails !== null &&
+    currentUserId !== null &&
+    setlistDetails.owner_id === currentUserId;
 
   useFocusEffect(
     useCallback(() => {
@@ -48,8 +56,39 @@ export default function setlist() {
         setSongs(data);
       }
 
-      void loadSongs();
+      async function loadSetlistDetails() {
+        const { data, error } = await supabase
+          .from("setLists")
+          .select("id, title, owner_id")
+          .eq("id", local.id)
+          .single();
 
+        if (!active) return;
+
+        if (error) {
+          setSetlistDetailsError(error.message);
+          setSetlistDetails(null);
+          return;
+        }
+
+        setSetlistDetailsError(undefined);
+        setSetlistDetails(data);
+      }
+
+      async function loadCurrentUser() {
+        const { data, error } = await supabase.auth.getUser();
+        if (!active) return;
+
+        if (error || !data.user) {
+          setCurrentUserId(null);
+          return;
+        }
+        setCurrentUserId(data.user.id);
+      }
+
+      void loadSongs();
+      void loadSetlistDetails();
+      loadCurrentUser();
       return () => {
         active = false;
       };
@@ -132,6 +171,15 @@ export default function setlist() {
             color={colors.green}
           />
         </View>
+        {isOwner && (
+          <View style={styles.primaryButton}>
+            <Button
+              title="Davet et"
+              color={colors.green}
+              onPress={() => setIsInviteModalVisible(true)}
+            />
+          </View>
+        )}
       </View>
       <Text style={[styles.errorText, styles.screenError]}>
         {deleteErrorMessage}
