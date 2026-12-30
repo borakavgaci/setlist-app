@@ -29,6 +29,9 @@ export default function setlist() {
   >(undefined);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isInviteModalVisible, setIsInviteModalVisible] = useState(false);
+  const [inviteUsername, setInviteUsername] = useState<string>("");
+  const [inviteRole, setInviteRole] = useState<"editor" | "viewer">("editor");
+  const [inviteError, setInviteError] = useState<string | undefined>(undefined);
 
   const isOwner =
     setlistDetails !== null &&
@@ -156,9 +159,66 @@ export default function setlist() {
     }
   }
 
+  async function handleSendInvite() {
+    setInviteError(undefined);
+    const cleanUsername = inviteUsername.trim().toLowerCase();
+    if (cleanUsername.length === 0) {
+      setInviteError("Kullanıcı adı boş");
+      return;
+    }
+    if (!setlistDetails || !currentUserId) {
+      return;
+    }
+    if (isOwner === false) {
+      return;
+    }
+    const { data: foundProfile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id, username")
+      .eq("username", cleanUsername)
+      .maybeSingle();
+
+    if (profileError) {
+      setInviteError(profileError.message);
+      return;
+    }
+    if (foundProfile === null) {
+      setInviteError("kullanıcı bulunamadı");
+      return;
+    }
+    if (foundProfile.id === currentUserId) {
+      setInviteError("kendini davet edemezsin");
+      return;
+    }
+
+    const { error: insertError } = await supabase
+      .from("setlist_invitations")
+      .insert({
+        setlist_id: setlistDetails.id,
+        inviter_id: currentUserId,
+        invitee_id: foundProfile.id,
+        role: inviteRole,
+        status: "pending",
+      });
+
+    if (insertError) {
+      setInviteError(insertError.message);
+      return;
+    }
+
+    setIsInviteModalVisible(false);
+  }
+
   function openSongModal() {
     setErrorMessage(undefined);
     setIsModalVisible(true);
+  }
+
+  function openInviteModal() {
+    setInviteUsername("");
+    setIsInviteModalVisible(true);
+    setInviteError(undefined);
+    setInviteRole("editor");
   }
   return (
     <View style={styles.screen}>
@@ -176,7 +236,7 @@ export default function setlist() {
             <Button
               title="Davet et"
               color={colors.green}
-              onPress={() => setIsInviteModalVisible(true)}
+              onPress={() => openInviteModal()}
             />
           </View>
         )}
@@ -268,6 +328,55 @@ export default function setlist() {
               </View>
             </View>
             <Text style={styles.errorText}>{errorMessage}</Text>
+          </View>
+        </View>
+      </Modal>
+      <Modal
+        visible={isInviteModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setIsInviteModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Invite to setlist</Text>
+            <TextInput
+              style={styles.input}
+              placeholderTextColor={colors.placeholder}
+              selectionColor={colors.green}
+              placeholder="username"
+              value={inviteUsername}
+              onChangeText={(inviteUsername) =>
+                setInviteUsername(inviteUsername)
+              }
+            ></TextInput>
+            <View>
+              <Pressable onPress={() => setInviteRole("editor")}>
+                <Text>editor</Text>
+              </Pressable>
+              <Pressable onPress={() => setInviteRole("viewer")}>
+                <Text>viewer</Text>
+              </Pressable>
+              <Text>Invite Role: {inviteRole}</Text>
+            </View>
+
+            <View style={styles.modalActions}>
+              <View style={styles.secondaryButton}>
+                <Button
+                  title="Close"
+                  color={colors.muted}
+                  onPress={() => setIsInviteModalVisible(false)}
+                />
+              </View>
+              <View style={styles.primaryButton}>
+                <Button
+                  title="Invite"
+                  color={colors.green}
+                  onPress={handleSendInvite}
+                />
+              </View>
+            </View>
+            <Text style={styles.errorText}>{inviteError}</Text>
           </View>
         </View>
       </Modal>
