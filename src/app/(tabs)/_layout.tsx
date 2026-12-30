@@ -15,6 +15,7 @@ export default function TabLayout() {
         tabBarLabelStyle: styles.tabLabel,
       }}
     >
+      
       <Tabs.Screen
         name="index"
         options={{
@@ -25,7 +26,19 @@ export default function TabLayout() {
           ),
         }}
       />
+  <Tabs.Screen
+      name="inbox"
+      options={
+        {
+          title:"Gelen Kutusu",
+          tabBarShowLabel: false,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="mail" color={color} size={size} />
+          ),
+        }
+      }>
 
+      </Tabs.Screen>
       <Tabs.Screen
         name="profile"
         options={{
@@ -36,6 +49,8 @@ export default function TabLayout() {
           ),
         }}
       />
+
+      
     </Tabs>
   );
 }
