@@ -4,8 +4,9 @@ import { SetlistInvitation } from "@/types/invitation";
 import { useCallback } from "react";
 import { useFocusEffect } from "expo-router";
 import { supabase } from "@/lib/supabase";
-import {FlatList} from "react-native";
+import { FlatList } from "react-native";
 import { ActivityIndicator } from "react-native";
+import { Button } from "react-native";
 
 export default function InboxScreen() {
   const [invitations, setInvitations] = useState<SetlistInvitation[]>([]);
@@ -14,6 +15,11 @@ export default function InboxScreen() {
   );
   const [isLoadingInvitations, setIsLoadingInvitations] =
     useState<boolean>(false);
+
+  const [acceptingInvitationId, setAcceptingInvitationId] = useState<
+    number | null
+  >(null);
+  const [acceptError, setAcceptError] = useState<string | undefined>(undefined);
 
   useFocusEffect(
     useCallback(() => {
@@ -65,14 +71,38 @@ export default function InboxScreen() {
     }, []),
   );
 
+  async function handleAcceptInvite(invitationId: number) {
+    setAcceptError(undefined);
+    setAcceptingInvitationId(invitationId);
+
+    try {
+      const { error } = await supabase.rpc("accept_setlist_invitation", {
+        p_invitation_id: invitationId,
+      });
+
+      if (error) {
+        setAcceptError(error.message);
+        return;
+      }
+      setInvitations((previousInvitations) =>
+        previousInvitations.filter(
+          (invitation) => invitation.id !== invitationId,
+        ),
+      );
+    } finally {
+      setAcceptingInvitationId(null);
+    }
+  }
+
   if (isLoadingInvitations === true) {
-    return <ActivityIndicator/>;
+    return <ActivityIndicator />;
   }
   if (invitationsError) {
     return <Text>{invitationsError}</Text>;
   }
   return (
     <View>
+      <Text>{acceptError}</Text>
       <FlatList
         data={invitations}
         keyExtractor={(item) => String(item.id)}
@@ -80,6 +110,11 @@ export default function InboxScreen() {
           <View>
             <Text>Setlist ID: {item.setlist_id}</Text>
             <Text>Yetki: {item.role}</Text>
+            <Button
+              title="Kabul et"
+              onPress={() => handleAcceptInvite(item.id)}
+              disabled={acceptingInvitationId !== null}
+            />
           </View>
         )}
         ListEmptyComponent={<Text>Bekleyen Davet Yok</Text>}
