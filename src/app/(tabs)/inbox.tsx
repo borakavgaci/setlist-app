@@ -29,28 +29,11 @@ export default function InboxScreen() {
         setIsLoadingInvitations(true);
         setInvitationsError(undefined);
         try {
-          const { data: userData, error: userError } =
-            await supabase.auth.getUser();
+          const { data, error } = await supabase.rpc(
+            "get_received_setlist_invitations",
+          );
 
           if (!active) return;
-          if (userError) {
-            setInvitationsError(userError.message);
-            return;
-          }
-          if (!userData.user) {
-            return;
-          }
-
-          const { data, error } = await supabase
-            .from("setlist_invitations")
-            .select(
-              "id, created_at, setlist_id, inviter_id, invitee_id, role, status",
-            )
-            .eq("invitee_id", userData.user.id)
-            .eq("status", "pending");
-
-          if (!active) return;
-
           if (error) {
             setInvitationsError(error.message);
             return;
@@ -108,8 +91,11 @@ export default function InboxScreen() {
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
           <View>
-            <Text>Setlist ID: {item.setlist_id}</Text>
-            <Text>Yetki: {item.role}</Text>
+            <Text>
+              {item.inviter_username} invited you to {item.setlist_title}{" "}
+              setlist as {item.role}
+            </Text>
+
             <Button
               title="Kabul et"
               onPress={() => handleAcceptInvite(item.id)}
