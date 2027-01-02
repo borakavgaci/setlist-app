@@ -20,6 +20,8 @@ export default function InboxScreen() {
     number | null
   >(null);
   const [acceptError, setAcceptError] = useState<string | undefined>(undefined);
+  const [decliningInvitationId, setDecliningInvitationId] = useState<number | null>(null);
+  const [declineError, setDeclineError] = useState<string | undefined>();
 
   useFocusEffect(
     useCallback(() => {
@@ -77,6 +79,30 @@ export default function InboxScreen() {
     }
   }
 
+  async function handleDeclineInvite(invitationId: number) {
+    setDeclineError(undefined);
+    setDecliningInvitationId(invitationId);
+
+    try {
+        const {data, error} = await supabase.rpc("decline_setlist_invitation", {p_invitation_id: invitationId});
+        if(error) {
+            setDeclineError(error.message);
+            return;
+        }
+        setInvitations((previousInvitations) =>
+        previousInvitations.filter(
+          (invitation) => invitation.id !== invitationId,
+        ),
+      );
+        
+    }
+
+    finally {
+        setDecliningInvitationId(null);
+    }
+    
+  }
+
   if (isLoadingInvitations === true) {
     return <ActivityIndicator />;
   }
@@ -86,6 +112,8 @@ export default function InboxScreen() {
   return (
     <View>
       <Text>{acceptError}</Text>
+      <Text>{declineError}</Text>
+
       <FlatList
         data={invitations}
         keyExtractor={(item) => String(item.id)}
@@ -99,7 +127,12 @@ export default function InboxScreen() {
             <Button
               title="Kabul et"
               onPress={() => handleAcceptInvite(item.id)}
-              disabled={acceptingInvitationId !== null}
+              disabled={acceptingInvitationId !== null || decliningInvitationId !== null}
+            />
+            <Button
+              title="Reddet"
+              onPress={() => handleDeclineInvite(item.id)}
+              disabled={acceptingInvitationId !== null || decliningInvitationId !== null}
             />
           </View>
         )}
