@@ -15,28 +15,28 @@ export default function TabLayout() {
         tabBarLabelStyle: styles.tabLabel,
       }}
     >
-      
+
       <Tabs.Screen
         name="index"
         options={{
-          title: "Main Page",
+          title: "Setlists",
           tabBarShowLabel: false,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home" color={color} size={size} />
           ),
         }}
       />
-  <Tabs.Screen
-      name="inbox"
-      options={
-        {
-          title:"Gelen Kutusu",
-          tabBarShowLabel: false,
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="mail" color={color} size={size} />
-          ),
-        }
-      }>
+      <Tabs.Screen
+        name="inbox"
+        options={
+          {
+            title: "Inbox",
+            tabBarShowLabel: false,
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="mail" color={color} size={size} />
+            ),
+          }
+        }>
 
       </Tabs.Screen>
       <Tabs.Screen
@@ -50,7 +50,7 @@ export default function TabLayout() {
         }}
       />
 
-      
+
     </Tabs>
   );
 }

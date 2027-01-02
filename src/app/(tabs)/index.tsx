@@ -13,7 +13,8 @@ import { Song } from "@/types/song";
 import { Modal } from "react-native";
 
 import { supabase } from "@/lib/supabase";
-import { colors, styles } from "@/styles/theme";
+import { buttonColors, colors, styles } from "@/styles/theme";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 export default function Index() {
   type SetlistRow = {
@@ -57,12 +58,12 @@ export default function Index() {
   async function handleCreateSetlist() {
     const cleanSetlistTitle = setlistTitle.trim();
     if (cleanSetlistTitle.length === 0) {
-      setErrorMessage("Setlist Title Empty");
+      setErrorMessage("Enter a setlist name.");
       return;
     } else {
       const { data, error } = await supabase.auth.getUser();
       if (!data.user) {
-        setErrorMessage("Need Auth to Create Setlist");
+        setErrorMessage("Sign in to create a setlist.");
         return;
       }
       const { error: insertError } = await supabase
@@ -126,11 +127,12 @@ export default function Index() {
   }
   return (
     <View style={styles.screen}>
+     
       <View style={styles.toolbar}>
-        <View style={styles.primaryButton}>
+        <View style={[styles.primaryButton, styles.toolbarButton]}>
           <Button
-            title="Create New Setlist"
-            color={colors.green}
+            title="New setlist"
+            color={buttonColors.primary}
             onPress={() => openSetlistModal()}
           ></Button>
         </View>
@@ -169,7 +171,7 @@ export default function Index() {
                     delayLongPress={1000}
                     disabled={deletingSetlistId !== null}
                   >
-                    <Text style={styles.deleteText}>Sil</Text>
+                    <Text style={styles.deleteText}>Delete</Text>
                   </Pressable>
 
                   <Pressable
@@ -177,7 +179,7 @@ export default function Index() {
                     onPress={() => setActiveSetlistId(null)}
                     disabled={deletingSetlistId !== null}
                   >
-                    <Text style={styles.cancelText}>Vazgeç</Text>
+                    <Text style={styles.cancelText}>Cancel</Text>
                   </Pressable>
                 </>
               ) : (
@@ -185,7 +187,7 @@ export default function Index() {
                   style={styles.menuButton}
                   onPress={() => setActiveSetlistId(item.id)}
                 >
-                  <Text style={styles.menuText}>⋯</Text>
+                  <Ionicons name="ellipsis-horizontal" size={20} color={colors.muted} />
                 </Pressable>
               )}
             </View>
@@ -200,28 +202,37 @@ export default function Index() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Add New Setlist</Text>
-            <TextInput
-              style={styles.input}
-              placeholderTextColor={colors.placeholder}
-              selectionColor={colors.green}
-              placeholder="Setlist Name"
-              value={setlistTitle}
-              onChangeText={(setlistName) => setSetlistTitle(setlistName)}
-            ></TextInput>
+            <View style={styles.modalBadge}>
+              <Ionicons name="albums" size={21} color={colors.green} />
+            </View>
+            <Text style={styles.modalTitle}>A new setlist</Text>
+            <Text style={styles.modalDescription}>
+              Give the next session a name.
+            </Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Setlist name</Text>
+              <TextInput
+                style={styles.input}
+                placeholderTextColor={colors.placeholder}
+                selectionColor={colors.green}
+                placeholder="Setlist Name"
+                value={setlistTitle}
+                onChangeText={(setlistName) => setSetlistTitle(setlistName)}
+              ></TextInput>
+            </View>
 
             <View style={styles.modalActions}>
               <View style={styles.secondaryButton}>
                 <Button
-                  title="Close"
-                  color={colors.muted}
+                  title="Cancel"
+                  color={buttonColors.secondary}
                   onPress={() => setIsSetlistModalVisible(false)}
                 />
               </View>
               <View style={styles.primaryButton}>
                 <Button
-                  title="Add New Setlist"
-                  color={colors.green}
+                  title="Create setlist"
+                  color={buttonColors.primary}
                   onPress={handleCreateSetlist}
                 />
               </View>

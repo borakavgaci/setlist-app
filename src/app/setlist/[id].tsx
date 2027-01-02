@@ -5,8 +5,9 @@ import { Song } from "@/types/song";
 import { supabase } from "@/lib/supabase";
 import { Modal } from "react-native";
 import { Button } from "react-native";
-import { colors, styles } from "@/styles/theme";
+import { buttonColors, colors, styles } from "@/styles/theme";
 import { SetlistDetails } from "@/types/setlist";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 export default function setlist() {
   const local = useLocalSearchParams();
@@ -103,7 +104,7 @@ export default function setlist() {
     const cleanNewArtistName = newArtistName.trim();
 
     if (cleanNewSongTitle.length === 0 || cleanNewArtistName.length === 0) {
-      setErrorMessage("Song Name or Artist Name Empty");
+      setErrorMessage("Enter a song title and artist.");
       return;
     }
 
@@ -163,7 +164,7 @@ export default function setlist() {
     setInviteError(undefined);
     const cleanUsername = inviteUsername.trim().toLowerCase();
     if (cleanUsername.length === 0) {
-      setInviteError("Kullanıcı adı boş");
+      setInviteError("Enter a username.");
       return;
     }
     if (!setlistDetails || !currentUserId) {
@@ -183,11 +184,11 @@ export default function setlist() {
       return;
     }
     if (foundProfile === null) {
-      setInviteError("kullanıcı bulunamadı");
+      setInviteError("No user found with that username.");
       return;
     }
     if (foundProfile.id === currentUserId) {
-      setInviteError("kendini davet edemezsin");
+      setInviteError("You can't invite yourself.");
       return;
     }
 
@@ -222,20 +223,20 @@ export default function setlist() {
   }
   return (
     <View style={styles.screen}>
-      <Text style={styles.detailId}>{local.id}</Text>
+      <View style={styles.pageHeader}></View>
       <View style={styles.toolbar}>
-        <View style={styles.primaryButton}>
+        <View style={[styles.primaryButton, styles.toolbarButton]}>
           <Button
             onPress={() => openSongModal()}
-            title="Add Song"
-            color={colors.green}
+            title="Add a song"
+            color={buttonColors.primary}
           />
         </View>
         {isOwner && (
-          <View style={styles.primaryButton}>
+          <View style={[styles.secondaryButton, styles.toolbarButton]}>
             <Button
-              title="Davet et"
-              color={colors.green}
+              title="Invite someone"
+              color={buttonColors.secondary}
               onPress={() => openInviteModal()}
             />
           </View>
@@ -264,14 +265,14 @@ export default function setlist() {
                     delayLongPress={1000}
                     disabled={deletingSongId !== null}
                   >
-                    <Text style={styles.deleteText}>Sil</Text>
+                    <Text style={styles.deleteText}>Delete</Text>
                   </Pressable>
 
                   <Pressable
                     style={styles.cancelButton}
                     onPress={() => setActiveSongId(null)}
                   >
-                    <Text style={styles.cancelText}>Vazgeç</Text>
+                    <Text style={styles.cancelText}>Cancel</Text>
                   </Pressable>
                 </>
               ) : (
@@ -279,7 +280,11 @@ export default function setlist() {
                   style={styles.menuButton}
                   onPress={() => setActiveSongId(item.id)}
                 >
-                  <Text style={styles.menuText}>⋯</Text>
+                  <Ionicons
+                    name="ellipsis-horizontal"
+                    size={20}
+                    color={colors.muted}
+                  />
                 </Pressable>
               )}
             </View>
@@ -294,35 +299,47 @@ export default function setlist() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Add New Song</Text>
-            <TextInput
-              style={styles.input}
-              placeholderTextColor={colors.placeholder}
-              selectionColor={colors.green}
-              placeholder="Song Name"
-              value={newSongTitle}
-              onChangeText={(songName) => setNewSongTitle(songName)}
-            ></TextInput>
-            <TextInput
-              style={styles.input}
-              placeholderTextColor={colors.placeholder}
-              selectionColor={colors.green}
-              placeholder="Artist Name"
-              value={newArtistName}
-              onChangeText={(artistName) => setNewArtistName(artistName)}
-            ></TextInput>
+            <View style={styles.modalBadge}>
+              <Ionicons name="musical-notes" size={21} color={colors.green} />
+            </View>
+            <Text style={styles.modalTitle}>Add a song</Text>
+            <Text style={styles.modalDescription}>
+              The title and artist are all you need.
+            </Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Song title</Text>
+              <TextInput
+                style={styles.input}
+                placeholderTextColor={colors.placeholder}
+                selectionColor={colors.green}
+                placeholder="Song Name"
+                value={newSongTitle}
+                onChangeText={(songName) => setNewSongTitle(songName)}
+              ></TextInput>
+            </View>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Artist</Text>
+              <TextInput
+                style={styles.input}
+                placeholderTextColor={colors.placeholder}
+                selectionColor={colors.green}
+                placeholder="Artist Name"
+                value={newArtistName}
+                onChangeText={(artistName) => setNewArtistName(artistName)}
+              ></TextInput>
+            </View>
             <View style={styles.modalActions}>
               <View style={styles.secondaryButton}>
                 <Button
-                  title="Close"
-                  color={colors.muted}
+                  title="Cancel"
+                  color={buttonColors.secondary}
                   onPress={() => setIsModalVisible(false)}
                 />
               </View>
               <View style={styles.primaryButton}>
                 <Button
-                  title="Add Song"
-                  color={colors.green}
+                  title="Add song"
+                  color={buttonColors.primary}
                   onPress={handleAddSong}
                 />
               </View>
@@ -339,39 +356,68 @@ export default function setlist() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Invite to setlist</Text>
-            <TextInput
-              style={styles.input}
-              placeholderTextColor={colors.placeholder}
-              selectionColor={colors.green}
-              placeholder="username"
-              value={inviteUsername}
-              onChangeText={(inviteUsername) =>
-                setInviteUsername(inviteUsername)
-              }
-            ></TextInput>
-            <View>
-              <Pressable onPress={() => setInviteRole("editor")}>
-                <Text>editor</Text>
-              </Pressable>
-              <Pressable onPress={() => setInviteRole("viewer")}>
-                <Text>viewer</Text>
-              </Pressable>
-              <Text>Invite Role: {inviteRole}</Text>
+            <View style={styles.modalBadge}>
+              <Ionicons name="people" size={21} color={colors.green} />
             </View>
+            <Text style={styles.modalDescription}>
+              Invite someone to this setlist.
+            </Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Username</Text>
+              <TextInput
+                style={styles.input}
+                placeholderTextColor={colors.placeholder}
+                selectionColor={colors.green}
+                placeholder="username"
+                value={inviteUsername}
+                onChangeText={(inviteUsername) =>
+                  setInviteUsername(inviteUsername)
+                }
+              ></TextInput>
+            </View>
+            <Text style={styles.inputLabel}>Choose access</Text>
+            <View style={styles.roleGroup}>
+              <Pressable
+                style={[
+                  styles.roleOption,
+                  inviteRole === "editor" && styles.roleOptionSelected,
+                ]}
+                onPress={() => setInviteRole("editor")}
+              >
+                <Ionicons name="create" size={20} color={colors.green} />
+                <Text style={styles.roleOptionTitle}>Editor</Text>
+                <Text style={styles.roleOptionDescription}>
+                  Add and remove songs
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[
+                  styles.roleOption,
+                  inviteRole === "viewer" && styles.roleOptionSelected,
+                ]}
+                onPress={() => setInviteRole("viewer")}
+              >
+                <Ionicons name="eye" size={20} color={colors.green} />
+                <Text style={styles.roleOptionTitle}>Viewer</Text>
+                <Text style={styles.roleOptionDescription}>
+                  View the setlist
+                </Text>
+              </Pressable>
+            </View>
+        
 
             <View style={styles.modalActions}>
               <View style={styles.secondaryButton}>
                 <Button
-                  title="Close"
-                  color={colors.muted}
+                  title="Cancel"
+                  color={buttonColors.secondary}
                   onPress={() => setIsInviteModalVisible(false)}
                 />
               </View>
               <View style={styles.primaryButton}>
                 <Button
-                  title="Invite"
-                  color={colors.green}
+                  title="Send invitation"
+                  color={buttonColors.primary}
                   onPress={handleSendInvite}
                 />
               </View>

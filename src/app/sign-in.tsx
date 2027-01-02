@@ -2,7 +2,8 @@ import { View, Text, TextInput, Button, FlatList } from "react-native";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter, useFocusEffect } from "expo-router";
-import { colors, styles } from "@/styles/theme";
+import { buttonColors, colors, styles } from "@/styles/theme";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 
 export default function signin() {
   const [email, setEmail] = useState<string>("");
@@ -25,7 +26,7 @@ export default function signin() {
     if (error) {
       setErrorMessage(error.message);
       return;
-    } 
+    }
   }
 
   async function handleSignUp() {
@@ -60,8 +61,8 @@ export default function signin() {
     if (error) {
       setErrorMessage(error.message);
       return;
-    } else if(!data.session) {
-      setInfoMessage("Check Your Email to Complete Sign Up");
+    } else if (!data.session) {
+      setInfoMessage("Check your email to finish creating your account.");
     }
   }
 
@@ -69,7 +70,16 @@ export default function signin() {
     return (
       <View style={styles.authScreen}>
         <View style={styles.authCard}>
-          <Text style={styles.profileTitle}>Profile</Text>
+          <View style={styles.brandRow}>
+            <View style={styles.brandMark}>
+              <Ionicons name="musical-notes" size={20} color={colors.onPrimary} />
+            </View>
+            <Text style={styles.wordmark}>REPERTOIRE</Text>
+          </View>
+          <View style={styles.authIntro}>
+            <Text style={styles.profileTitle}>Create your account</Text>
+           
+          </View>
           <TextInput
             style={styles.input}
             placeholderTextColor={colors.placeholder}
@@ -99,8 +109,8 @@ export default function signin() {
           ></TextInput>
           <View style={styles.primaryButton}>
             <Button
-              title="Sign up"
-              color={colors.green}
+              title="Create account"
+              color={buttonColors.primary}
               onPress={handleSignUp}
             />
           </View>
@@ -108,8 +118,8 @@ export default function signin() {
           <Text style={styles.errorText}>{errorMessage}</Text>
           <View style={styles.secondaryButton}>
             <Button
-              title="Already Have Account?"
-              color={colors.green}
+              title="Have an account? Sign in"
+              color={buttonColors.secondary}
               onPress={() => setIsSignUpMode(false)}
             />
           </View>
@@ -120,7 +130,13 @@ export default function signin() {
     return (
       <View style={styles.authScreen}>
         <View style={styles.authCard}>
-          <Text style={styles.profileTitle}>Profile</Text>
+          <View style={styles.brandRow}>
+            <View style={styles.brandMark}>
+              <Ionicons name="musical-notes" size={20} color={colors.onPrimary} />
+            </View>
+            <Text style={styles.wordmark}>REPERTOIRE</Text>
+          </View>
+         
           <TextInput
             style={styles.input}
             placeholderTextColor={colors.placeholder}
@@ -139,13 +155,13 @@ export default function signin() {
             secureTextEntry={true}
           ></TextInput>
           <View style={styles.primaryButton}>
-            <Button title="Login" color={colors.green} onPress={handleSignIn} />
+            <Button title="Sign in" color={buttonColors.primary} onPress={handleSignIn} />
           </View>
           <Text style={styles.errorText}>{errorMessage}</Text>
           <View style={styles.secondaryButton}>
             <Button
-              title="Create An Account"
-              color={colors.green}
+              title="Create an account"
+              color={buttonColors.secondary}
               onPress={() => setIsSignUpMode(true)}
             />
           </View>

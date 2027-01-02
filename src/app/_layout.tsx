@@ -1,9 +1,9 @@
 import { Stack } from "expo-router";
-import { navigationStyles, styles } from "@/styles/theme";
+import { colors, navigationStyles, styles } from "@/styles/theme";
 import { useState, useEffect } from "react";
 import { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { View,ActivityIndicator } from "react-native";
+import { View, ActivityIndicator } from "react-native";
 
 export default function RootLayout() {
   const [session, setSession] = useState<Session | null>(null);
@@ -23,38 +23,38 @@ export default function RootLayout() {
       data.subscription.unsubscribe();
     };
   }, []);
-if(isLoading === true) {
-  return(
-    <View>
-      <ActivityIndicator size="large"></ActivityIndicator>
-    </View>
-  )
-}
-else {
-return (
-    <Stack
-      screenOptions={{
-        ...navigationStyles,
-        contentStyle: styles.navigationContent,
-      }}
-    >
-      <Stack.Protected guard={session != null}>
-        <Stack.Screen
-        name="(tabs)"
-        options={{ headerShown: false }}
-      ></Stack.Screen>
-      <Stack.Screen
-        name="setlist/[id]"
-        options={{ headerTransparent: false }}
-      />
-      </Stack.Protected>
-      <Stack.Protected guard={session === null}>
-        <Stack.Screen name="sign-in">
+  if (isLoading === true) {
+    return (
+      <View style={styles.loadingScreen}>
+        <ActivityIndicator size="large" color={colors.green}></ActivityIndicator>
+      </View>
+    )
+  }
+  else {
+    return (
+      <Stack
+        screenOptions={{
+          ...navigationStyles,
+          contentStyle: styles.navigationContent,
+        }}
+      >
+        <Stack.Protected guard={session != null}>
+          <Stack.Screen
+            name="(tabs)"
+            options={{ headerShown: false }}
+          ></Stack.Screen>
+          <Stack.Screen
+            name="setlist/[id]"
+            options={{ headerTransparent: false, title: "Setlist" }}
+          />
+        </Stack.Protected>
+        <Stack.Protected guard={session === null}>
+          <Stack.Screen name="sign-in" options={{ title: "Repertoire" }}>
 
-        </Stack.Screen>
-      </Stack.Protected>
-    </Stack>
-  );
-}
-  
+          </Stack.Screen>
+        </Stack.Protected>
+      </Stack>
+    );
+  }
+
 }
